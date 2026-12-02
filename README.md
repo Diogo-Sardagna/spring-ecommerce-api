@@ -7,19 +7,7 @@
 
 ---
 
-API REST completa de e-commerce construída com Spring Boot. Sistema real com carrinho de compras, processamento de pedidos, controle de estoque e busca de produtos.
-
----
-
-## O Problema que Resolvi
-
-Queria aprender Spring Boot construindo algo além de CRUD básico. Então criei um e-commerce de verdade, com os mesmos desafios de um sistema real:
-
-- **Carrinho persistente** - Items salvos no banco, não em sessão
-- **Snapshot de preço** - Quando você cria um pedido, guarda o preço daquele momento (produto pode mudar depois)
-- **Controle de estoque** - Verifica disponibilidade antes de adicionar ao carrinho
-- **Soft delete** - Produtos são desativados, não deletados (histórico de pedidos continua funcionando)
-- **Evitar N+1 queries** - Relacionamentos configurados pra não explodir o banco
+API REST completa de e-commerce construída com Spring Boot. Sistema com carrinho de compras, processamento de pedidos, controle de estoque e busca de produtos.
 
 ---
 
@@ -31,18 +19,6 @@ Queria aprender Spring Boot construindo algo além de CRUD básico. Então criei
 - **Padrões:** DTOs para Request/Response, Soft Delete, Timestamp Automático
 
 ---
-
-## Modelagem do Banco
-
-```
-User (1) -> (1) Address
-  |
-   ->(N) CartItem -> (1) Product
-  |
-   -> (N) Order
-            |
-             -> (N) OrderItem -> (1) Product
-```
 
 **Decisões de design:**
 
@@ -95,14 +71,12 @@ User (1) -> (1) Address
 ### Código Limpo
 - **DTOs separados** - Request e Response nunca expõem entidades diretamente
 - **Métodos privados de mapeamento** - `mapToProductResponse()`, `updateUserFromRequest()`
-- **Nomes descritivos** - `clearCart()`, `deleteItemFromCart()`, não abreviações
 - **Single Responsibility** - Cada service cuida de uma entidade
 
 ### JPA/Hibernate
 - `@CreationTimestamp` e `@UpdateTimestamp` - Auditoria automática
 - `cascade = CascadeType.ALL` em relacionamentos pai-filho
 - `orphanRemoval = true` - Deleta OrderItems quando Order é deletado
-- Soft delete com campo `active` (não quebra foreign keys)
 
 ### Transações
 ```java
@@ -131,23 +105,3 @@ User (1) -> (1) Address
 ### 3. Soft Delete de Produtos
 **Problema:** Se eu deletar produto, os pedidos antigos quebram.  
 **Solução:** Campo `active = false` + repository retorna só `findByActiveTrue()`.
-
----
-
-## Próximos Passos
-
-**Curto prazo (já planejado):**
-- [ ] Autenticação JWT (substituir header `X-User-ID`)
-- [ ] Spring Security com roles (ADMIN pode criar produtos, CUSTOMER só compra)
-- [ ] Atualizar estoque ao criar pedido (decrementar `stockQuantity`)
-- [ ] Paginação nos endpoints de listagem
-
-**Médio prazo (ideias):**
-- [ ] Histórico de pedidos por usuário (`/api/orders/my-orders`)
-- [ ] Filtros avançados de produtos (preço min/max, categoria)
-- [ ] Integração com gateway de pagamento (Stripe/PagSeguro mockado)
-- [ ] Testes unitários com JUnit/Mockito
-
----
-
-**Nota técnica:** O header `X-User-ID` é temporário. No sistema final, o userId virá do token JWT decodificado no filtro de autenticação. Mantive assim pra focar primeiro na lógica de negócio antes de adicionar a camada de segurança.
