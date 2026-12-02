@@ -79,9 +79,7 @@ API REST completa de e-commerce construída com Spring Boot. Sistema com carrinh
 - `orphanRemoval = true` - Deleta OrderItems quando Order é deletado
 
 ### Transações
-```java
-@Transactional // Garante atomicidade no addToCart
-```
+- `@Transactional` - Garante atomicidade no addToCart
 - `addToCart()` é transacional - ou salva tudo ou nada
 - Evita condições de corrida no estoque
 
